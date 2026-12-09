@@ -62,7 +62,123 @@ function onOpen() {
     .createMenu('📚 독서일지')
     .addItem('선택 행 책 정보 가져오기', 'fillSelectedRows')
     .addSeparator()
-    .addItem('대시보드 열기', 'open => s.trim()).filter(Boolean);
+    .addItem('대시보드 열기', 'openDashboard')
+    .addSeparator()
+    .addItem('API 키 확인', 'checkApiKey')
+    .addItem('데이터 진단', 'debugData')
+    .addItem('직원 사진 진단', 'debugStaffPhoto')
+    .addItem('읽고싶은책 매칭 진단', 'debugWishToRead')
+    .addItem('로그인 계정 매칭 진단', 'debugCurrentUser')
+    .addSeparator()
+    .addItem('중복 읽고싶은책 일괄 정리', 'cleanupDuplicateWishRows')
+    .addToUi();
+}
+
+// ── 웹앱 진입점 ──
+function doGet(e) {
+  return HtmlService
+    .createHtmlOutputFromFile('index')
+    .setTitle('📚 독서 대시보드')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function openDashboard() {
+  const url  = ScriptApp.getService().getUrl();
+  const html = HtmlService.createHtmlOutput(
+    `<script>window.open('${url}');google.script.host.close();</script>`
+  );
+  SpreadsheetApp.getUi().showModalDialog(html, '대시보드 열기...');
+}
+
+// ============================================================
+//  핵심 수정: getBookData
+//  - 헤더 행(1행) 스킵
+//  - title이 숫자(순번)인 행 제외
+//  - 실제 책 제목(E열) 기준으로 파싱
+// ============================================================
+// ============================================================
+//  직원정보 시트 컬럼 구조
+//  A=순번  B=스마트칩  C=이름  D=소속  E=직급  F=캠퍼스  G=역할  H=사진
+// ============================================================
+const STAFF_COL = {
+  NAME : 3,  // C
+  DEPT : 4,  // D
+  RANK : 5,  // E
+  CAMPUS: 6, // F
+  ROLE : 7,  // G
+  PHOTO: 8,  // H
+  EMAIL: 9,  // I (새로 추가: hong@hanyang.ac.kr 형태로 입력)
+};
+
+// 직원정보 시트 전체를 "이름 → {dept, rank}" 맵으로 한 번에 로드 (조회 성능용)
+function loadStaffMap() {
+  const map = {};
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const staffSheet = ss.getSheetByName(STAFF_SHEET_NAME);
+    if (!staffSheet) return map;
+    const data = staffSheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const name = String(data[i][STAFF_COL.NAME - 1] || '').trim();
+      if (!name) continue;
+      map[name] = {
+        dept: String(data[i][STAFF_COL.DEPT - 1] || ''),
+        rank: String(data[i][STAFF_COL.RANK - 1] || ''),
+      };
+    }
+  } catch (e) {
+    Logger.log('loadStaffMap 오류: ' + e.message);
+  }
+  return map;
+}
+
+function getBookData() {
+  const sheet = findSheet();
+  if (!sheet) return [];
+
+  const data = sheet.getDataRange().getValues();
+  // ★ 추가: 수식 읽기 (=IMAGE("url") 파싱용)
+  const formulas  = sheet.getDataRange().getFormulas();
+
+  if (data.length < 2) return [];
+
+  const staffMap = loadStaffMap(); // ★ 부서이동 대응: 항상 최신 직원정보 기준으로 조회
+  const result = [];
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    const fmlRow  = formulas[i];  // ★ 같은 행의 수식 배열
+
+    // ★ D열(COL.COVER = 4) 수식에서 URL 추출
+    const coverFormula = fmlRow ? String(fmlRow[COL.COVER - 1] || '') : '';
+    const coverMatch   = coverFormula.match(/=IMAGE\("([^"]+)"/i);
+    const coverUrl     = coverMatch ? coverMatch[1] : '';
+
+    const year    = row[COL.YEAR   - 1];
+    const month   = row[COL.MONTH  - 1];
+    const title   = String(row[COL.TITLE  - 1] || '').trim();
+    const author  = String(row[COL.AUTHOR - 1] || '').trim();
+    const genre   = String(row[COL.GENRE  - 1] || '').trim();
+    const ratingR = String(row[COL.RATING - 1] || '0');
+    const userRaw = String(row[COL.USER   - 1] || '');
+    const url     = String(row[COL.URL    - 1] || '').trim();
+    const memo    = String(row[COL.MEMO   - 1] || '').trim();
+    const quote   = String(row[COL.QUOTE  - 1] || '').trim();
+
+    if (!title) continue;
+    if (/^\d+$/.test(title)) continue;
+    if (title.startsWith('⏳')) continue;
+    if (title.startsWith('❌')) continue;
+    if (title.startsWith('⚠️')) continue;
+
+    const rating = parseFloat(ratingR.replace(/[^0-9.]/g, '')) || 0;
+
+    // 읽은사람 파싱
+    // 케이스 A) 과거 데이터: "홍길동 | 부서 | 직급 | 소속" 형태 그대로 표시
+    // 케이스 B) 신규 데이터: "홍길동" 이름만 → 직원정보 시트에서 현재 부서/직급 실시간 조회
+    let userName, userDept, userRank;
+    if (userRaw.includes('|')) {
+      const parts = userRaw.split('|').map(s => s.trim()).filter(Boolean);
       userName = parts[0] || '미입력';
       userDept = parts[1] || '';
       userRank = parts[2] || '';
@@ -155,31 +271,6 @@ function resolveUrl(url) { return url; }
 function extractIsbn(url) {
   const value=String(url||'').trim();
   const isbn=value.match(/(?:[?&](?:ISBN|isbn)=|\b)(97[89]\d{10})(?:\b|&|$)/); if(isbn) return isbn[1];
-  const item=value.match(/yes24\.com\/product\/goods\/(\d+)/i); return item ? 'ITEMID:'+item[1] : null;
-}
-function fetchIsbnByItemId(itemId) { return 'ITEMID:'+itemId; }
-function fetchBookInfo(lookup) {
-  try {
-    const apiKey=getYes24ApiKey(); if(!apiKey) throw new Error('YES24_API_KEY가 설정되지 않았습니다.');
-    const isItem=String(lookup).indexOf('ITEMID:')===0, searchType=isItem?'ItemId':'ISBN13', query=isItem?String(lookup).replace('ITEMID:',''):String(lookup);
-    const apiUrl=YES24_API_BASE+'/goods/itemDetail?searchType='+searchType+'&query='+encodeURIComponent(query)+'&detail=N';
-    const res=UrlFetchApp.fetch(apiUrl,{method:'get',headers:{'X-Api-Key':apiKey},muteHttpExceptions:true});
-    const status=res.getResponseCode(), body=res.getContentText('UTF-8'), json=JSON.parse(body||'{}');
-    if(status!==200||!json.success||!json.data||!json.data.items||!json.data.items[0]) { Logger.log('YES24 오류 '+status+': '+body.slice(0,500)); return null; }
-    const book=json.data.items[0];
-    return {title:book.title||'',author:cleanAuthor(book.author||''),cover:book.cover||'',genre:book.goodsSortNm||book.goodsType||'',url:book.link||('https://www.yes24.com/product/goods/'+book.itemId)};
-  } catch(e) { Logger.log('fetchBookInfo YES24 오류: '+e.message); return null; }
-}
-function applyBookInfo(sheet,row,info) {
-  sheet.getRange(row,COL.TITLE).setValue(info.title); sheet.getRange(row,COL.AUTHOR).setValue(info.author); sheet.getRange(row,COL.GENRE).setValue(info.genre);
-  if(info.cover) { sheet.getRange(row,COL.COVER).setFormula('=IMAGE("'+info.cover+'",4,80,55)'); sheet.setRowHeight(row,90); }
-  SpreadsheetApp.flush();
-}
-function cleanAuthor(str) { return String(str||'').replace(/\s{2,}/g,' ').trim(); }
-function extractGenre(cat) { return String(cat||'').trim(); }
-function checkApiKey() {
-  if(!getYes24ApiKey()) { SpreadsheetApp.getUi().alert('⚠️ YES24_API_KEY가 없습니다.\n프로젝트 설정 > 스크립트 속성에 등록하세요.'); return; }
-  cons10})(?:\b|&|$)/); if(isbn) return isbn[1];
   const item=value.match(/yes24\.com\/product\/goods\/(\d+)/i); return item ? 'ITEMID:'+item[1] : null;
 }
 function fetchIsbnByItemId(itemId) { return 'ITEMID:'+itemId; }
@@ -353,58 +444,57 @@ function debugStaffPhoto() {
 
   Logger.log('--- 진단 안내 ---');
   Logger.log('1) H열 값이 비어있거나 "#VALUE!"이면: 셀에 이미지를 직접 삽입(드래그/메뉴)한 경우입니다. 이 경우 Apps Script로 가져올 수 없습니다.');
-  Logger.log('2) H열 수식에 =IMAGE(...)가 있는데 위 photo 값이 비어있다면: 정규식 매칭      : '정리할 중복 행이 없습니다. (이미 깨끗합니다)'
-  );
+  Logger.log('2) H열 수식에 =IMAGE(...)가 있는데 위 photo 값이 비어있다면: 정규식 매칭 실패이니 캡처해서 문의해주세요.');
+  Logger.log('3) photo 값에 URL은 있는데 화면에 안 뜬다면: 그 URL을 새 브라우저 탭에 직접 붙여넣어 이미지가 바로 보이는지 확인해주세요. (구글 드라이브 "보기" 페이지 링크는 직접 안 뜸 - uc?export=view 형식이어야 합니다)');
 }
 
 // ============================================================
-//  현재 로그인 계정과 직원정보 매칭 진단
-//  실행 후 "실행 기록"에서 본인 이메일이 잡히는지, 매칭되는지 확인
+//  👤 직원 정보 시트 — 이메일로 이름/부서/직급 조회
+//
+//  "직원정보" 시트를 만들어 아래처럼 구성하세요:
+//  A=이메일               B=이름   C=부서        D=직급
+//  hong@hanyang.ac.kr     홍길동   학생지원팀     과장
 // ============================================================
-function debugCurrentUser() {
-  const info = getCurrentUserInfo();
-  Logger.log('현재 로그인 이메일: ' + (info.email || '(빈값 - Session.getActiveUser 권한 문제일 수 있음)'));
-  Logger.log('직원정보 매칭 결과: ' + JSON.stringify(info));
+const STAFF_SHEET_NAME = '직원정보';
 
-  if (!info.email) {
-    Logger.log('--- 안내 ---');
-    Logger.log('이메일이 비어있다면, 배포 설정에서 "실행 계정"이 "나"로 되어있는지 확인하세요.');
-    Logger.log('"액세스하는 사용자"로 설정해야 로그인한 직원의 이메일을 정확히 가져올 수 있습니다.');
-    return;
-  }
-  if (!info.found) {
-    Logger.log('--- 안내 ---');
-    Logger.log('이메일은 확인됐지만 직원정보 시트에서 일치하는 행을 못 찾았습니다.');
-    Logger.log('직원정보 시트 I열에 정확히 "' + info.email + '" 형태로 입력되어 있는지 확인하세요.');
+function getCurrentUserInfo() {
+  try {
+    const email = Session.getActiveUser().getEmail() || '';
+    if (!email) return { email: '', found: false };
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const staffSheet = ss.getSheetByName(STAFF_SHEET_NAME);
+    if (!staffSheet) return { email: email, found: false };
+
+    const data = staffSheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const rowEmail = String(data[i][STAFF_COL.EMAIL - 1] || '').trim().toLowerCase();
+      if (rowEmail && rowEmail === email.toLowerCase()) {
+        return {
+          email: email,
+          found: true,
+          name : String(data[i][STAFF_COL.NAME - 1] || ''),
+          dept : String(data[i][STAFF_COL.DEPT - 1] || ''),
+          rank : String(data[i][STAFF_COL.RANK - 1] || ''),
+        };
+      }
+    }
+    return { email: email, found: false };
+  } catch (err) {
+    Logger.log('getCurrentUserInfo 오류: ' + err.message);
+    return { email: '', found: false };
   }
 }
 
-function debugStaffPhoto() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const staffSheet = ss.getSheetByName(STAFF_SHEET_NAME);
-  if (!staffSheet) { Logger.log('직원정보 시트를 찾을 수 없습니다.'); return; }
-
-  const data     = staffSheet.getDataRange().getValues();
-  const formulas = staffSheet.getDataRange().getFormulas();
-
-  for (let i = 1; i < Math.min(data.length, 6); i++) {
-    const name      = data[i][STAFF_COL.NAME - 1];
-    const photoVal  = data[i][STAFF_COL.PHOTO - 1];
-    const photoFml  = formulas[i][STAFF_COL.PHOTO - 1];
-    Logger.log(
-      (i+1) + '행 [' + name + '] H열 값="' + photoVal + '" / H열 수식="' + photoFml + '" / 값타입=' + (typeof photoVal)
-    );
-  }
-
-  Logger.log('--- getAllStaff() 최종 결과(실제 화면에 전달되는 photo 값) ---');
-  const staff = getAllStaff();
-  staff.forEach(function(s) {
-    Logger.log(s.name + ' -> photo="' + s.photo + '"' + (s.photo ? '' : ' (사진 없음/인식 실패)'));
-  });
-
-  Logger.log('--- 진단 안내 ---');
-  Logger.log('1) H열 값이 비어있거나 "#VALUE!"이면: 셀에 이미지를 직접 삽입(드래그/메뉴)한 경우입니다. 이 경우 Apps Script로 가져올 수 없습니다.');
-  Logger.log('2) H열 수식에 =IMAGE(...)가 있는데 위 photo 값이 비어있다면: 정규식 매칭ps://lh3.googleusercontent.com 등)는 그대로 반환
+// ============================================================
+//  홈화면용: 전체 직원 목록 조회 (역할이 있으면 운영진, 없으면 일반)
+//  직원정보 시트 컬럼: A=순번 B=스마트칩 C=이름 D=소속 E=직급 F=캠퍼스 G=역할 H=사진
+//  사진(H열)은 셀에 삽입된 이미지 또는 이미지 URL 모두 지원합니다.
+// ============================================================
+// ============================================================
+//  사진 URL 정규화
+//  - 구글 드라이브 공유링크(.../file/d/FILEID/view) -> 직접 표시용 URL로 변환
+//  - 그 외(일반 이미지 URL, https://lh3.googleusercontent.com 등)는 그대로 반환
 // ============================================================
 function normalizePhotoUrl(url) {
   if (!url) return '';
@@ -513,20 +603,40 @@ function checkEditPermission(rowNum) {
       }
     }
 
- o);
-    if (payload.quote  !== undefined) sheet.getRange(rowNum, COL.QUOTE ).setValue(payload.quote);
-
-    SpreadsheetApp.flush();
-    return { success: true };
+    return { allowed: false, reason: '본인이 작성한 글 또는 회장/총무만 수정·삭제할 수 있습니다.' };
   } catch (err) {
-    Logger.log('updateBookRow 오류: ' + err.message);
-    return { success: false, error: err.message };
+    Logger.log('checkEditPermission 오류: ' + err.message);
+    return { allowed: false, reason: '권한 확인 중 오류가 발생했습니다.' };
   }
 }
 
-// 행 삭제 — 해당 행의 내용을 비워서(클리어) 목록에서 사라지게 함
-// (시트 자체 행 삭제는 다른 행 번호가 밀려서 위험하므로 내용만 비우는 방식 사용)
-function deleteBookRow(rowNum) {
+// 현재 로그인한 사람이 이 행을 수정/삭제할 권한이 있는지 + 그 행의 현재 데이터를 함께 반환
+// (수정 모달을 열 때 기존 값을 채워주기 위해 사용)
+function getRowForEdit(rowNum) {
+  const perm = checkEditPermission(rowNum);
+  if (!perm.allowed) return { allowed: false, reason: perm.reason };
+
+  const sheet = findSheet();
+  const row = sheet.getRange(rowNum, 1, 1, COL.QUOTE).getValues()[0];
+  const userRaw = String(row[COL.USER - 1] || '');
+  const userName = userRaw.split('|')[0].trim();
+
+  return {
+    allowed : true,
+    rowNum  : rowNum,
+    title   : String(row[COL.TITLE  - 1] || ''),
+    author  : String(row[COL.AUTHOR - 1] || ''),
+    genre   : String(row[COL.GENRE  - 1] || ''),
+    rating  : parseFloat(String(row[COL.RATING - 1] || '0').replace(/[^0-9.]/g,'')) || 0,
+    url     : String(row[COL.URL    - 1] || ''),
+    memo    : String(row[COL.MEMO   - 1] || ''),
+    quote   : String(row[COL.QUOTE  - 1] || ''),
+    userName: userName,
+  };
+}
+
+// 행 수정 — 평점/감상평/인상문장/제목/저자/분야/URL을 갱신
+function updateBookRow(rowNum, payload) {
   const perm = checkEditPermission(rowNum);
   if (!perm.allowed) {
     return { success: false, error: perm.reason };
@@ -534,42 +644,13 @@ function deleteBookRow(rowNum) {
 
   try {
     const sheet = findSheet();
-    sheet.getRange(rowNum, COL.TITLE ).setValue('');
-    sheet.getRange(rowNum, COL.AUTHOR).setValue('');
-    sheet.getRange(rowNum, COL.GENRE ).setValue('');
-    sheet.getRange(rowNum, COL.RATING).setValue('');
-    sheet.getRange(rowNum, COL.USER  ).setValue('');
-    sheet.getRange(rowNum, COL.URL   ).setValue('');
-    sheet.getRange(rowNum, COL.MEMO  ).setValue('');
-    sheet.getRange(rowNum, COL.QUOTE ).setValue('');
-    sheet.getRange(rowNum, COL.COVER ).clearContent();
 
-    SpreadsheetApp.flush();
-    return { success: true };
-  } catch (err) {
-    Logger.log('deleteBookRow 오류: ' + err.message);
-    return { success: false, error: err.message };
-  }
-}
-
-// ============================================================
-//  이름으로 직원정보 조회 (입력 폼에서 이름 타이핑 시 실시간 호출)
-// ============================================================
-function getStaffInfoByName(name) {
-  try {
-    const trimmed = String(name || '').trim();
-    if (!trimmed) return { found: false };
-
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const staffSheet = ss.getSheetByName(STAFF_SHEET_NAME);
-    if (!staffSheet) return { found: false };
-
-    const data = staffSheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      const rowName = String(data[i][STAFF_COL.NAME - 1] || '').trim();
-      if (rowName === trimmed) {
-        return {
-          foundo);
+    if (payload.title  !== undefined) sheet.getRange(rowNum, COL.TITLE ).setValue(payload.title);
+    if (payload.author !== undefined) sheet.getRange(rowNum, COL.AUTHOR).setValue(payload.author);
+    if (payload.genre  !== undefined) sheet.getRange(rowNum, COL.GENRE ).setValue(payload.genre);
+    if (payload.rating !== undefined) sheet.getRange(rowNum, COL.RATING).setValue(payload.rating);
+    if (payload.url    !== undefined) sheet.getRange(rowNum, COL.URL   ).setValue(payload.url);
+    if (payload.memo   !== undefined) sheet.getRange(rowNum, COL.MEMO  ).setValue(payload.memo);
     if (payload.quote  !== undefined) sheet.getRange(rowNum, COL.QUOTE ).setValue(payload.quote);
 
     SpreadsheetApp.flush();
@@ -653,61 +734,8 @@ function submitBookReview(payload) {
 
     const userStr = (payload.userName || '').trim();
     const titleInput = (payload.title || '').trim();
-    const urlInput = (payload.url || '').trim();
-
-    // URL에서 ItemId나 ISBN만 추출해서 비교 (파라미터 순서/단축URL 차이 무시)
-    function urlKey(u) {
-      if (!u) return '';
-      const isbn = extractIsbn(u);
-      return isbn || u.trim();
-    }
-    const urlInputKey = urlKey(urlInput);
-
-    function normTitle(t) {
-      return String(t || '').replace(/\s+/g,'').toLowerCase();
-    }
-
-    // ★ 같은 사용자가 이미 등록해둔 "읽고 싶은 책"(평점 0)이 있는지 탐색
-    //   - URL의 ISBN/ItemId가 같거나, 제목이 같으면 같은 책으로 판단해 그 행을 업그레이드
-    function findWishRow(titleToMatch) {
-      for (let i = 1; i < data.length; i++) {
-        const rowUser   = String(data[i][COL.USER   - 1] || '').split('|')[0].trim();
-        const rowTitle  = String(data[i][COL.TITLE  - 1] || '').trim();
-        const rowUrl    = String(data[i][COL.URL    - 1] || '').trim();
-        const rowRating = parseFloat(String(data[i][COL.RATING - 1] || '0').replace(/[^0-9.]/g,'')) || 0;
-
-        if (rowUser !== userStr) continue;
-        if (rowRating > 0) continue; // 이미 평점이 있는(=읽은 책) 행은 건너뜀
-
-        const sameByUrl   =: true,
-          name : rowName,
-          dept : String(data[i][STAFF_COL.DEPT - 1] || ''),
-          rank : String(data[i][STAFF_COL.RANK - 1] || ''),
-        };
-      }
-    }
-    return { found: false };
-  } catch (err) {
-    Logger.log('getStaffInfoByName 오류: ' + err.message);
-    return { found: false };
-  }
-}
-
-// ============================================================
-//  📝 "읽은 책 평점 남기기" 팝업 제출 처리
-//  ★ I열(읽은사람)에는 "이름"만 저장 — 부서/직급은 직원정보 시트에서 항상 실시간 조회
-//  ★ YES24 자동완성 시 제목/저자/분야/URL 모두 기재
-// ============================================================
-function submitBookReview(payload) {
-  const result = { success: false, error: '', row: -1, bookInfoApplied: false, upgraded: false };
-
-  try {
-    const sheet = findSheet();
-    const data  = sheet.getDataRange().getValues();
-
-    const userStr = (payload.userName || '').trim();
-    const titleInput = (payload.title || '').trim();
-    const urlInput = (payload.url || '').trim();
+    const itemIdInput = String(payload.itemId || '').trim();
+    const urlInput = String(payload.url || (itemIdInput ? 'https://www.yes24.com/product/goods/' + itemIdInput : '')).trim();
 
     // URL에서 ItemId나 ISBN만 추출해서 비교 (파라미터 순서/단축URL 차이 무시)
     function urlKey(u) {
@@ -761,7 +789,7 @@ function submitBookReview(payload) {
     sheet.getRange(targetRow, COL.YEAR ).setValue(year);
     sheet.getRange(targetRow, COL.MONTH).setValue(month);
     sheet.getRange(targetRow, COL.USER ).setValue(userStr);
-    sheet.getRange(targetRow, COL.URL  ).setValue(payload.url || '');
+    sheet.getRange(targetRow, COL.URL  ).setValue(urlInput);
     sheet.getRange(targetRow, COL.RATING).setValue(payload.rating || 0);
     sheet.getRange(targetRow, COL.MEMO  ).setValue(payload.memo  || '');
     if (payload.quote) sheet.getRange(targetRow, COL.QUOTE).setValue(payload.quote);
@@ -771,12 +799,21 @@ function submitBookReview(payload) {
     if (payload.author) sheet.getRange(targetRow, COL.AUTHOR).setValue(payload.author);
     if (payload.genre)  sheet.getRange(targetRow, COL.GENRE ).setValue(payload.genre);
 
+    // 검색 결과에서 받은 표지는 API 재조회 성공 여부와 관계없이 즉시 저장
+    const directCover = String(payload.cover || '').trim();
+    if (directCover) {
+      const safeCover = directCover.replace(/"/g, '""');
+      sheet.getRange(targetRow, COL.COVER).setFormula('=IMAGE("' + safeCover + '",4,80,55)');
+      sheet.setRowHeight(targetRow, 90);
+      result.bookInfoApplied = true;
+    }
+
     SpreadsheetApp.flush();
     result.success = true;
     result.row = targetRow;
 
     // ── 2단계: YES24 자동완성 (제목/저자/분야/표지 + URL은 이미 1단계에서 저장됨) ──
-    const url = (payload.url || '').trim();
+    const url = urlInput;
     let confirmedTitle = payload.title || '';
     if (url && /yes24\.com/i.test(url)) {
       try {

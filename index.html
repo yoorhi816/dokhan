@@ -498,7 +498,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
 .header-title{min-width:250px}
 .header-title::before{content:'📚';font-size:22px}
 .header-title small{display:inline-flex;align-items:center;gap:6px}
-.header-title small::after{content:'YES24 API 연동';font-size:10px;font-weight:700;color:#fff;background:var(--read-color);padding:3px 7px;border-radius:999px;opacity:1}
+.header-title small::after{content:'YES24 연동';font-size:10px;font-weight:700;color:#fff;background:var(--read-color);padding:3px 7px;border-radius:999px;opacity:1}
 .filter-input{flex:1;min-width:220px}
 @media (max-width:760px){
   .header{position:sticky;padding:10px 12px;gap:9px}
@@ -701,6 +701,7 @@ html.v2-device-mobile body{font-size:28px!important}
   #wishlistBg .yes-result-meta,#reviewBg .yes-result-meta{font-size:16px}
   #wishlistBg .modal-close,#reviewBg .modal-close{width:52px;height:52px;font-size:28px}
 }
+
 /* ===== Brand and detail modal readability upgrade ===== */
 .v2-brand,.header-title{font-family:'Nanum Pen Script',cursive!important;font-weight:400!important;letter-spacing:.01em}
 .v2-brand{font-size:28px!important;line-height:1}
@@ -734,62 +735,29 @@ html.v2-device-mobile body{font-size:28px!important}
   #modalBg .reader-count-badge{font-size:16px}
   #modalBg .modal-close{width:52px;height:52px;font-size:28px}
 }
-/* ===== Mobile navigation, shelf and popup layout ===== */
-.v2-shelf-panel[hidden]{display:none!important}
-.v2-bottom-nav{box-sizing:border-box!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.v2-nav-btn{box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important;padding:8px 4px!important;border-radius:16px!important;transition:background .15s,color .15s!important}
-.v2-nav-btn.record{background:transparent!important;color:#4c3729!important;box-shadow:none!important}
-.v2-nav-btn.active{background:#f46822!important;color:#fff!important;box-shadow:0 5px 14px rgba(232,99,42,.25)!important}
-.v2-action-sheet{align-items:center!important;justify-content:center!important;padding:clamp(20px,6vw,38px)!important;box-sizing:border-box!important}
-.v2-action-panel{width:min(680px,100%)!important;max-height:calc(100dvh - clamp(40px,12vw,76px))!important;overflow:auto!important;border-radius:24px!important;padding:clamp(20px,5vw,30px)!important;box-sizing:border-box!important}
-#v2Filters,#v2Filters .filter-bar,.v2-books-head{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
-#v2Filters .filter-bar{width:100%!important}
-#v2Filters .filter-select,#v2Filters .filter-input{min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
-@media(max-width:760px){
-  .v2-source{white-space:nowrap}
-  .v2-books-head{display:grid!important;grid-template-columns:minmax(88px,auto) minmax(0,1fr)!important;align-items:center!important;gap:10px!important}
-  .v2-title-block{min-width:0!important}
-  .v2-books-title{font-size:clamp(25px,7vw,32px)!important;white-space:nowrap!important}
-  #v2Filters .filter-bar{display:grid!important;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important;gap:7px!important}
-  #v2Filters .filter-select,#v2Filters .filter-input{height:48px!important;font-size:14px!important;padding:0 10px!important}
-  .v2-bottom-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;transform:none!important;padding:8px 8px max(9px,env(safe-area-inset-bottom))!important;border-radius:0!important}
-  .v2-nav-btn{height:62px!important;min-height:62px!important;font-size:12px!important;gap:3px!important}
-  .v2-nav-btn .material-symbols-rounded{font-size:27px!important}
-  .v2-action-panel{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
-  .v2-action-title{grid-column:1/-1!important;font-size:32px!important}
-  .v2-action-btn{min-height:150px!important;font-size:18px!important;padding:18px 10px!important}
-  #wishlistBg .modal-wrap,#reviewBg .modal-wrap{width:calc(100vw - 32px)!important;max-width:620px!important;margin:20px auto!important}
-  #wishlistBg .modal,#reviewBg .modal{width:100%!important;max-height:calc(100dvh - 40px)!important}
-}
-@media(max-width:390px){
-  .v2-books-head{grid-template-columns:1fr!important}
-  #v2Filters .filter-bar{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)!important}
-}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet"></head>
 <body>
 <div class="v2-shell" id="v2Shell">
   <div class="v2-top">
-    <div class="v2-brand-row"><span class="material-symbols-rounded v2-brand-icon">menu_book</span><span class="v2-brand">E독한사람들</span><span class="v2-date" id="v2Date"></span><span class="v2-source">YES24 API 연동</span></div>
+    <div class="v2-brand-row"><span class="material-symbols-rounded v2-brand-icon">menu_book</span><span class="v2-brand">E독한사람들</span><span class="v2-date" id="v2Date"></span><span class="v2-source">YES24</span></div>
     <div class="v2-greeting">좋은 책을 만나보세요</div>
   </div>
+  <div class="v2-segment"><button class="active" id="v2ReadTab" onclick="setV2Mode('read')">읽은 책</button><button id="v2WishTab" onclick="setV2Mode('wish')">읽고 싶은 책</button></div>
   <div class="v2-summary">
     <div class="v2-metric"><div class="v2-metric-label">읽은 책</div><div class="v2-metric-value" id="v2ReadCount">0권</div></div>
     <div class="v2-metric"><div class="v2-metric-label">읽는 중</div><div class="v2-metric-value" id="v2ReadingCount">0권</div></div>
     <div class="v2-metric"><div class="v2-metric-label">읽고 싶은 책</div><div class="v2-metric-value" id="v2WishCount">0권</div></div>
   </div>
-  <section class="v2-shelf-panel" id="v2ShelfPanel">
-    <div class="v2-segment"><button class="active" id="v2ReadTab" onclick="setV2Mode('read')">읽은 책</button><button id="v2WishTab" onclick="setV2Mode('wish')">읽고 싶은 책</button></div>
-    <div class="v2-books-head"><div class="v2-title-block"><div class="v2-books-title" id="v2BooksTitle">읽은 책</div><div class="v2-books-sub" id="v2BooksSub">최근 기록 4권</div></div><div id="v2Filters"></div></div>
-    <div class="v2-book-grid" id="v2BookGrid"></div>
-    <button class="v2-more" id="v2More" onclick="toggleV2More()">전체 보기 ›</button>
-  </section>
+  <div class="v2-books-head"><div class="v2-title-block"><div class="v2-books-title" id="v2BooksTitle">읽은 책</div><div class="v2-books-sub" id="v2BooksSub">최근 기록 4권</div></div><div id="v2Filters"></div></div>
+  <div class="v2-book-grid" id="v2BookGrid"></div>
+  <button class="v2-more" id="v2More" onclick="toggleV2More()">전체 보기 ›</button>
 </div>
 <nav class="v2-bottom-nav">
-  <button class="v2-nav-btn" id="v2NavHome" onclick="setV2Page('home')"><span class="material-symbols-rounded">home</span><span>홈</span></button>
-  <button class="v2-nav-btn active" id="v2NavShelf" onclick="setV2Page('shelf')"><span class="material-symbols-rounded">auto_stories</span><span>책장</span></button>
-  <button class="v2-nav-btn record" id="v2NavRecord" onclick="openV2Actions()"><span class="material-symbols-rounded">edit_note</span><span>기록</span></button>
-  <button class="v2-nav-btn" id="v2NavMembers" onclick="openV2Members()"><span class="material-symbols-rounded">group</span><span>멤버</span></button>
+  <button class="v2-nav-btn active" onclick="setV2Mode('read')"><span class="material-symbols-rounded">home</span><span>홈</span></button>
+  <button class="v2-nav-btn" onclick="setV2Mode('wish')"><span class="material-symbols-rounded">auto_stories</span><span>책장</span></button>
+  <button class="v2-nav-btn record" onclick="openV2Actions()"><span class="material-symbols-rounded">edit_note</span><span>기록</span></button>
+  <button class="v2-nav-btn" onclick="openV2Members()"><span class="material-symbols-rounded">group</span><span>멤버</span></button>
 </nav>
 <div class="v2-action-sheet" id="v2ActionSheet" onclick="if(event.target===this)closeV2Actions()"><div class="v2-action-panel"><div class="v2-action-title">무엇을 기록할까요?</div><button class="v2-action-btn primary" onclick="closeV2Actions();openReviewModal()"><span class="material-symbols-rounded">rate_review</span>읽은 책 평점 남기기</button><button class="v2-action-btn" onclick="closeV2Actions();openWishlistModal()"><span class="material-symbols-rounded">bookmark_add</span>읽고 싶은 책 등록하기</button></div></div>
 <div class="v2-member-sheet" id="v2MemberSheet" onclick="if(event.target===this)closeV2Members()"><div class="v2-member-panel"><button class="v2-member-close" onclick="closeV2Members()" aria-label="닫기">×</button><div class="v2-member-title">E독한사람들 멤버</div><div class="v2-member-sub">직원정보에 등록된 운영진과 멤버입니다</div><div id="v2MemberContent"></div></div></div>
@@ -1961,6 +1929,7 @@ function reviewBgClose(e) { if (e.target === document.getElementById('reviewBg')
 
 
 const YES24_RESULTS = { rf:[], wl:[] };
+const YES24_SELECTED = { rf:null, wl:null };
 function yesEsc(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
 function searchYes24For(prefix){
   const input=document.getElementById(prefix+'YesSearch');
@@ -1977,6 +1946,7 @@ function searchYes24For(prefix){
 }
 function pickYes24Book(prefix,index){
   const b=(YES24_RESULTS[prefix]||[])[index]; if(!b)return;
+  YES24_SELECTED[prefix]=b;
   document.getElementById(prefix+'Url').value=b.url||'';
   document.getElementById(prefix+'Title').value=b.title||'';
   document.getElementById(prefix+'Author').value=b.author||'';
@@ -2007,8 +1977,10 @@ function submitReview() {
   if (!url && !title) { statusEl.textContent = 'YES24 URL 또는 책 제목 중 하나는 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
   if (rfRating === 0) { statusEl.textContent = '평점을 선택해주세요.'; statusEl.className = 'rf-status err'; return; }
 
+  const selectedBook = YES24_SELECTED.rf || {};
   const payload = {
     userName: name, url: url, title: title, author: author,
+    cover: selectedBook.cover || '', itemId: selectedBook.itemId || '',
     rating: rfRating, memo: memo, quote: quote,
     year: new Date().getFullYear(), month: new Date().getMonth() + 1
   };
@@ -2122,8 +2094,10 @@ function submitWishlist() {
   if (!name) { statusEl.textContent = '이름을 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
   if (!url && !title) { statusEl.textContent = 'YES24 URL 또는 책 제목 중 하나는 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
 
+  const selectedBook = YES24_SELECTED.wl || {};
   const payload = {
     userName: name, url: url, title: title, author: author,
+    cover: selectedBook.cover || '', itemId: selectedBook.itemId || '',
     rating: 0, memo: memo, quote: '',
     year: new Date().getFullYear(), month: new Date().getMonth() + 1
   };
@@ -2187,32 +2161,14 @@ function submitWishlist() {
   }
 }
 
-let V2_MODE='read', V2_PAGE='shelf', V2_EXPANDED=false;
+let V2_MODE='read', V2_EXPANDED=false;
 function initV2(){
   const slot=document.getElementById('v2Filters'), bar=document.querySelector('.filter-bar');
   if(window.matchMedia('(max-width:760px)').matches && slot&&bar&&!slot.contains(bar)) slot.appendChild(bar);
   const d=new Date(); document.getElementById('v2Date').textContent=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
-  setV2Page('shelf',false);
   renderV2();
 }
-function setV2Page(page,scroll){
-  V2_PAGE=page;
-  const shelf=document.getElementById('v2ShelfPanel');
-  if(shelf) shelf.hidden=page!=='shelf';
-  ['Home','Shelf','Record','Members'].forEach(function(name){
-    const el=document.getElementById('v2Nav'+name);
-    if(el) el.classList.toggle('active',name.toLowerCase()===page);
-  });
-  if(page==='shelf') renderV2();
-  if(scroll!==false) window.scrollTo({top:0,behavior:'smooth'});
-}
-function setV2Mode(mode){
-  V2_MODE=mode;V2_EXPANDED=false;
-  setV2Page('shelf',false);
-  document.getElementById('v2ReadTab').classList.toggle('active',mode==='read');
-  document.getElementById('v2WishTab').classList.toggle('active',mode==='wish');
-  renderV2();window.scrollTo({top:0,behavior:'smooth'});
-}
+function setV2Mode(mode){V2_MODE=mode;V2_EXPANDED=false;document.getElementById('v2ReadTab').classList.toggle('active',mode==='read');document.getElementById('v2WishTab').classList.toggle('active',mode==='wish');renderV2();window.scrollTo({top:0,behavior:'smooth'});}
 function renderV2(){
   if(!document.getElementById('v2BookGrid')) return;
   document.getElementById('v2ReadCount').textContent=ALL_READ.length+'권';
@@ -2248,15 +2204,8 @@ function openV2Members(){
 }
 function closeV2Members(){document.getElementById('v2MemberSheet').classList.remove('open');}
 
-function openV2Actions(){
-  document.getElementById('v2ActionSheet').classList.add('open');
-  document.getElementById('v2NavRecord').classList.add('active');
-}
-function closeV2Actions(){
-  document.getElementById('v2ActionSheet').classList.remove('open');
-  document.getElementById('v2NavRecord').classList.remove('active');
-  document.getElementById(V2_PAGE==='home'?'v2NavHome':'v2NavShelf').classList.add('active');
-}
+function openV2Actions(){document.getElementById('v2ActionSheet').classList.add('open');}
+function closeV2Actions(){document.getElementById('v2ActionSheet').classList.remove('open');}
 
 </script>
 </body>
