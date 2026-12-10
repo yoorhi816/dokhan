@@ -579,7 +579,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-book-meta{display:flex;gap:5px;align-items:center;margin-top:9px;font-size:11px;color:#6c584b}.v2-book-meta .star{color:#e8632a}
   .v2-more{width:100%;border:0;background:transparent;color:#493225;padding:15px;font:700 13px 'Noto Sans KR';cursor:pointer}
   .v2-empty{text-align:center;padding:50px 10px;color:#8c786a;font-size:13px}
-  .v2-bottom-nav{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fffaf5;border-top:1px solid #ddc6b2;padding:7px 10px max(8px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px rgba(57,39,25,.09)}
+  .v2-bottom-nav{display:grid;grid-template-columns:1fr 1.25fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fffaf5;border-top:1px solid #ddc6b2;padding:7px 10px max(8px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px rgba(57,39,25,.09)}
   .v2-nav-btn{border:0;background:transparent;color:#4c3729;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px 'Noto Sans KR';cursor:pointer}
   .v2-nav-btn .material-symbols-rounded{font-size:23px}.v2-nav-btn.active{color:#1a2744}
   .v2-nav-btn.record{background:#f46822;color:#fff;border-radius:18px;padding:7px 12px;margin:-8px 3px 0;box-shadow:0 5px 14px rgba(232,99,42,.28)}
@@ -754,8 +754,7 @@ html.v2-device-mobile body{font-size:28px!important}
   <button class="v2-more" id="v2More" onclick="toggleV2More()">전체 보기 ›</button>
 </div>
 <nav class="v2-bottom-nav">
-  <button class="v2-nav-btn active" onclick="setV2Mode('read')"><span class="material-symbols-rounded">home</span><span>홈</span></button>
-  <button class="v2-nav-btn" onclick="setV2Mode('wish')"><span class="material-symbols-rounded">auto_stories</span><span>책장</span></button>
+  <button class="v2-nav-btn active" id="v2HomeNav" onclick="openV2Home()"><span class="material-symbols-rounded">home</span><span>홈</span></button>
   <button class="v2-nav-btn record" onclick="openV2Actions()"><span class="material-symbols-rounded">edit_note</span><span>기록</span></button>
   <button class="v2-nav-btn" onclick="openV2Members()"><span class="material-symbols-rounded">group</span><span>멤버</span></button>
 </nav>
@@ -941,27 +940,8 @@ html.v2-device-mobile body{font-size:28px!important}
             <input class="rf-input" id="wlYesSearch" placeholder="책 제목 또는 저자 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();searchYes24For('wl')}" autocomplete="off">
             <button type="button" class="yes-search-btn" onclick="searchYes24For('wl')">검색</button>
           </div>
-          <div class="rf-hint">검색 결과를 선택하면 YES24 URL·제목·저자가 자동 입력됩니다.</div>
+          <div class="rf-hint">검색 결과에서 등록할 책을 선택해주세요.</div>
           <div class="yes-search-results" id="wlYesResults"></div>
-        </div>
-
-        <div class="rf-divider"></div>
-
-        <div class="rf-row">
-          <label class="rf-label">YES24 책 정보 URL</label>
-          <input class="rf-input" id="wlUrl" placeholder="https://www.yes24.com/product/goods/상품번호">
-          <div class="rf-hint">URL 입력 시 표지/제목/저자가 자동으로 채워집니다</div>
-        </div>
-
-        <div class="rf-row-half">
-          <div>
-            <label class="rf-label">책 제목 <span style="color:var(--muted);font-weight:400">(URL 없을 때)</span></label>
-            <input class="rf-input" id="wlTitle" placeholder="책 제목 직접 입력">
-          </div>
-          <div>
-            <label class="rf-label">저자</label>
-            <input class="rf-input" id="wlAuthor" placeholder="저자명">
-          </div>
         </div>
 
         <div class="rf-row">
@@ -983,7 +963,7 @@ html.v2-device-mobile body{font-size:28px!important}
     <div class="modal" style="width:min(440px,92vw)">
       <div class="review-form-head">
         <div class="review-form-title">읽은 책 평점 남기기</div>
-        <div class="review-form-sub">YES24 링크와 감상을 남기면 독서일지에 자동 기록됩니다</div>
+        <div class="review-form-sub">YES24에서 책을 선택하고 감상을 남겨주세요</div>
       </div>
       <div class="review-form-body">
 
@@ -1001,27 +981,8 @@ html.v2-device-mobile body{font-size:28px!important}
             <input class="rf-input" id="rfYesSearch" placeholder="책 제목 또는 저자 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();searchYes24For('rf')}" autocomplete="off">
             <button type="button" class="yes-search-btn" onclick="searchYes24For('rf')">검색</button>
           </div>
-          <div class="rf-hint">검색 결과를 선택하면 YES24 URL·제목·저자가 자동 입력됩니다.</div>
+          <div class="rf-hint">검색 결과에서 기록할 책을 선택해주세요.</div>
           <div class="yes-search-results" id="rfYesResults"></div>
-        </div>
-
-        <div class="rf-divider"></div>
-
-        <div class="rf-row">
-          <label class="rf-label">YES24 책 정보 URL</label>
-          <input class="rf-input" id="rfUrl" placeholder="https://www.yes24.com/product/goods/상품번호">
-          <div class="rf-hint">URL 입력 시 표지/제목/저자가 자동으로 채워집니다. 읽고 싶은 책으로 등록해둔 책이면 자동으로 그 목록에서 빠집니다.</div>
-        </div>
-
-        <div class="rf-row-half" id="rfManualRow">
-          <div>
-            <label class="rf-label">책 제목 <span style="color:var(--muted);font-weight:400">(URL 없을 때)</span></label>
-            <input class="rf-input" id="rfTitle" placeholder="책 제목 직접 입력">
-          </div>
-          <div>
-            <label class="rf-label">저자</label>
-            <input class="rf-input" id="rfAuthor" placeholder="저자명">
-          </div>
         </div>
 
         <div class="rf-row">
@@ -1889,9 +1850,12 @@ function confirmDeleteRow(rowNum, userName, bookTitle) {
 }
 
 function openReviewModal() {
-  ['rfName','rfUrl','rfTitle','rfAuthor','rfMemo','rfQuote'].forEach(function(id) {
+  ['rfName','rfMemo','rfQuote','rfYesSearch'].forEach(function(id) {
     document.getElementById(id).value = '';
   });
+  YES24_SELECTED.rf = null;
+  YES24_RESULTS.rf = [];
+  document.getElementById('rfYesResults').innerHTML = '';
   document.getElementById('rfName').readOnly = false;
   document.getElementById('rfName').classList.remove('rf-input-locked');
   document.getElementById('rfNameHint').textContent = '';
@@ -1947,9 +1911,6 @@ function searchYes24For(prefix){
 function pickYes24Book(prefix,index){
   const b=(YES24_RESULTS[prefix]||[])[index]; if(!b)return;
   YES24_SELECTED[prefix]=b;
-  document.getElementById(prefix+'Url').value=b.url||'';
-  document.getElementById(prefix+'Title').value=b.title||'';
-  document.getElementById(prefix+'Author').value=b.author||'';
   document.getElementById(prefix+'YesSearch').value=b.title||'';
   document.getElementById(prefix+'YesResults').innerHTML='<div class="yes-search-message">선택됨: '+yesEsc(b.title)+'</div>';
 }
@@ -1966,18 +1927,18 @@ function explainBookError(code) {
 
 function submitReview() {
   const name   = document.getElementById('rfName').value.trim();
-  const url    = document.getElementById('rfUrl').value.trim();
-  const title  = document.getElementById('rfTitle').value.trim();
-  const author = document.getElementById('rfAuthor').value.trim();
   const memo   = document.getElementById('rfMemo').value.trim();
   const quote  = document.getElementById('rfQuote').value.trim();
   const statusEl = document.getElementById('rfStatus');
+  const selectedBook = YES24_SELECTED.rf;
 
   if (!name) { statusEl.textContent = '이름을 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
-  if (!url && !title) { statusEl.textContent = 'YES24 URL 또는 책 제목 중 하나는 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
+  if (!selectedBook) { statusEl.textContent = 'YES24 검색 결과에서 책을 선택해주세요.'; statusEl.className = 'rf-status err'; return; }
   if (rfRating === 0) { statusEl.textContent = '평점을 선택해주세요.'; statusEl.className = 'rf-status err'; return; }
 
-  const selectedBook = YES24_SELECTED.rf || {};
+  const url = selectedBook.url || '';
+  const title = selectedBook.title || '';
+  const author = selectedBook.author || '';
   const payload = {
     userName: name, url: url, title: title, author: author,
     cover: selectedBook.cover || '', itemId: selectedBook.itemId || '',
@@ -2047,9 +2008,12 @@ function submitReview() {
 }
 
 function openWishlistModal() {
-  ['wlName','wlUrl','wlTitle','wlAuthor','wlMemo'].forEach(function(id) {
+  ['wlName','wlMemo','wlYesSearch'].forEach(function(id) {
     document.getElementById(id).value = '';
   });
+  YES24_SELECTED.wl = null;
+  YES24_RESULTS.wl = [];
+  document.getElementById('wlYesResults').innerHTML = '';
   document.getElementById('wlName').readOnly = false;
   document.getElementById('wlName').classList.remove('rf-input-locked');
   document.getElementById('wlNameHint').textContent = '';
@@ -2085,16 +2049,16 @@ function wishlistBgClose(e) { if (e.target === document.getElementById('wishlist
 
 function submitWishlist() {
   const name   = document.getElementById('wlName').value.trim();
-  const url    = document.getElementById('wlUrl').value.trim();
-  const title  = document.getElementById('wlTitle').value.trim();
-  const author = document.getElementById('wlAuthor').value.trim();
   const memo   = document.getElementById('wlMemo').value.trim();
   const statusEl = document.getElementById('wlStatus');
+  const selectedBook = YES24_SELECTED.wl;
 
   if (!name) { statusEl.textContent = '이름을 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
-  if (!url && !title) { statusEl.textContent = 'YES24 URL 또는 책 제목 중 하나는 입력해주세요.'; statusEl.className = 'rf-status err'; return; }
+  if (!selectedBook) { statusEl.textContent = 'YES24 검색 결과에서 책을 선택해주세요.'; statusEl.className = 'rf-status err'; return; }
 
-  const selectedBook = YES24_SELECTED.wl || {};
+  const url = selectedBook.url || '';
+  const title = selectedBook.title || '';
+  const author = selectedBook.author || '';
   const payload = {
     userName: name, url: url, title: title, author: author,
     cover: selectedBook.cover || '', itemId: selectedBook.itemId || '',
@@ -2166,7 +2130,17 @@ function initV2(){
   const slot=document.getElementById('v2Filters'), bar=document.querySelector('.filter-bar');
   if(window.matchMedia('(max-width:760px)').matches && slot&&bar&&!slot.contains(bar)) slot.appendChild(bar);
   const d=new Date(); document.getElementById('v2Date').textContent=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+  openV2Home(false);
   renderV2();
+}
+function openV2Home(shouldScroll){
+  V2_MODE='read';
+  V2_EXPANDED=false;
+  document.getElementById('v2HomeNav').classList.add('active');
+  document.getElementById('v2ReadTab').classList.add('active');
+  document.getElementById('v2WishTab').classList.remove('active');
+  renderV2();
+  if(shouldScroll!==false) window.scrollTo({top:0,behavior:'smooth'});
 }
 function setV2Mode(mode){V2_MODE=mode;V2_EXPANDED=false;document.getElementById('v2ReadTab').classList.toggle('active',mode==='read');document.getElementById('v2WishTab').classList.toggle('active',mode==='wish');renderV2();window.scrollTo({top:0,behavior:'smooth'});}
 function renderV2(){
