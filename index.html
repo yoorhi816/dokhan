@@ -557,7 +557,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-segment{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 10px;background:#fff;border:1px solid #ead7c5;border-radius:999px;padding:3px;box-shadow:0 3px 12px rgba(74,44,22,.06)}
   .v2-segment button{border:0;background:transparent;color:#553d2d;font:700 14px 'Noto Sans KR';padding:10px;border-radius:999px;cursor:pointer}
   .v2-segment button.active{background:#1a2744;color:#fff}
-  .v2-summary{display:grid;grid-template-columns:repeat(3,1fr);background:#fffaf5;border:1px solid #ead7c5;border-radius:14px;padding:14px 4px;margin-bottom:10px}
+  .v2-summary{display:grid;grid-template-columns:repeat(2,1fr);background:#fffaf5;border:1px solid #ead7c5;border-radius:14px;padding:14px 4px;margin-bottom:10px}
   .v2-metric{text-align:center;border-right:1px solid #e3cbb7}.v2-metric:last-child{border-right:0}
   .v2-metric-label{font-family:'Nanum Pen Script',cursive;font-size:20px;color:#53382a;line-height:1}
   .v2-metric-value{font-family:'Nanum Pen Script',cursive;font-size:34px;color:#1a2744;line-height:1.15;margin-top:3px}
@@ -570,6 +570,9 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-books-title{font-family:'Nanum Pen Script',cursive;font-size:27px;color:#39291f}
   .v2-books-sub{font-size:11px;color:#8a7667}
   .v2-book-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .v2-month-group{grid-column:1/-1;margin-top:8px}.v2-month-group:first-child{margin-top:0}
+  .v2-month-title{font-family:'Nanum Pen Script',cursive;font-size:25px;color:#1a2744;padding:4px 3px 8px;border-bottom:1px solid #dfc7b3;margin-bottom:10px}
+  .v2-month-books{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .v2-book{display:grid;grid-template-columns:72px 1fr;gap:9px;min-height:132px;background:#fffaf5;border:1px solid #ead7c5;border-radius:14px;padding:10px;cursor:pointer;box-shadow:0 3px 10px rgba(74,44,22,.04)}
   .v2-book-cover{width:72px;height:108px;object-fit:cover;border-radius:6px;background:#eee5dc;box-shadow:0 2px 8px rgba(35,25,20,.13)}
   .v2-book-cover-empty{width:72px;height:108px;border-radius:6px;background:#eee5dc;display:flex;align-items:center;justify-content:center;color:#8e7a6b}
@@ -604,7 +607,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-metric-label{font-size:25px}.v2-metric-value{font-size:44px}
   #v2Filters{margin:14px 0}.filter-bar{grid-template-columns:180px 1fr!important;gap:12px!important}
   .v2-books-head{margin:24px 4px 14px}.v2-books-title{font-size:34px}.v2-books-sub{font-size:13px}
-  .v2-book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .v2-book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.v2-month-books{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .v2-book{grid-template-columns:92px 1fr;gap:12px;min-height:166px;padding:13px}
   .v2-book-cover,.v2-book-cover-empty{width:92px;height:138px}
   .v2-book-title{font-size:24px}.v2-book-author{font-size:12px}.v2-book-meta{font-size:12px}
@@ -634,7 +637,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .yes-search-btn{font-size:15px;min-width:68px}.yes-result{grid-template-columns:58px 1fr;padding:10px}.yes-result img{width:58px;height:82px}.yes-result-title{font-size:15px}.yes-result-meta{font-size:13px}
 }
 @media(max-width:480px){
-  .v2-book-grid{grid-template-columns:1fr;gap:12px}.v2-book{grid-template-columns:88px 1fr;min-height:154px;padding:11px}.v2-book-cover,.v2-book-cover-empty{width:88px;height:132px}
+  .v2-book-grid,.v2-month-books{grid-template-columns:1fr;gap:12px}.v2-book{grid-template-columns:88px 1fr;min-height:154px;padding:11px}.v2-book-cover,.v2-book-cover-empty{width:88px;height:132px}
   .v2-book-title{font-size:24px}.v2-book-author{font-size:13px}.v2-book-meta{font-size:13px}.v2-more{font-size:15px;padding:17px}
   .v2-bottom-nav{padding-left:8px;padding-right:8px}.v2-nav-btn.record{margin-left:2px;margin-right:2px}
 }
@@ -657,7 +660,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-shell{max-width:none!important;width:100%!important;padding:0 34px 150px!important}.v2-top{padding:34px 8px 24px!important}.v2-brand-row{gap:16px!important}.v2-brand{font-size:52px!important}.v2-brand-icon{font-size:60px!important}.v2-date{font-size:25px!important}.v2-source{font-size:22px!important;padding:10px 18px!important}.v2-greeting{font-size:68px!important;margin-top:24px!important}
   .v2-segment{max-width:none!important;margin:24px 0 20px!important;padding:6px!important}.v2-segment button{font-size:34px!important;min-height:92px!important;border-radius:999px!important}.v2-summary{padding:26px 8px!important;margin-bottom:30px!important}.v2-metric-label{font-size:42px!important}.v2-metric-value{font-size:76px!important}
   .v2-books-head{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:28px!important;margin:34px 4px 22px!important}.v2-books-title{font-size:58px!important;white-space:nowrap}.v2-books-sub{font-size:25px!important}#v2Filters{max-width:none!important;margin:0!important}#v2Filters .filter-bar{grid-template-columns:minmax(210px,.72fr) minmax(300px,1.45fr)!important;gap:14px!important}.filter-select,.filter-input{height:76px!important;font-size:28px!important;border-radius:18px!important;padding:0 22px!important}
-  .v2-book-grid{grid-template-columns:1fr!important;gap:22px!important}.v2-book{grid-template-columns:170px 1fr!important;gap:24px!important;min-height:282px!important;padding:20px!important;border-radius:24px!important}.v2-book-cover,.v2-book-cover-empty{width:170px!important;height:250px!important;border-radius:10px!important}.v2-book-title{font-size:48px!important;line-height:1.08!important}.v2-book-author{font-size:27px!important;margin-top:14px!important}.v2-book-meta{font-size:27px!important;margin-top:18px!important}.v2-more{font-size:30px!important;padding:28px!important}
+  .v2-book-grid,.v2-month-books{grid-template-columns:1fr!important;gap:22px!important}.v2-month-title{font-size:46px!important;padding-bottom:14px!important;margin-bottom:18px!important}.v2-book{grid-template-columns:170px 1fr!important;gap:24px!important;min-height:282px!important;padding:20px!important;border-radius:24px!important}.v2-book-cover,.v2-book-cover-empty{width:170px!important;height:250px!important;border-radius:10px!important}.v2-book-title{font-size:48px!important;line-height:1.08!important}.v2-book-author{font-size:27px!important;margin-top:14px!important}.v2-book-meta{font-size:27px!important;margin-top:18px!important}.v2-more{font-size:30px!important;padding:28px!important}
   .v2-bottom-nav{width:min(900px,calc(100% - 60px))!important;padding:14px 16px 20px!important;border-radius:30px 30px 0 0!important}.v2-nav-btn{font-size:27px!important;min-height:90px!important;gap:7px!important}.v2-nav-btn .material-symbols-rounded{font-size:50px!important}.v2-nav-btn.record{padding:15px 20px!important;border-radius:25px!important}
   .v2-action-panel{width:min(860px,calc(100% - 42px))!important;padding:34px!important;gap:24px!important}.v2-action-title{font-size:58px!important}.v2-action-btn{min-height:260px!important;font-size:34px!important;border-radius:26px!important}.v2-action-btn .material-symbols-rounded{font-size:76px!important}
   .v2-member-panel{width:min(900px,calc(100% - 42px))!important;padding:40px!important}.v2-member-title{font-size:64px!important}.v2-member-sub{font-size:25px!important}.v2-member-section-title{font-size:46px!important}.v2-member-grid{grid-template-columns:1fr 1fr!important;gap:16px!important}.v2-member-card{grid-template-columns:88px 1fr!important;padding:17px!important}.v2-member-avatar{width:88px!important;height:88px!important;font-size:34px!important}.v2-member-name{font-size:28px!important}.v2-member-role{font-size:19px!important}.v2-member-meta{font-size:22px!important}
@@ -746,7 +749,6 @@ html.v2-device-mobile body{font-size:28px!important}
   <div class="v2-segment"><button class="active" id="v2ReadTab" onclick="setV2Mode('read')">읽은 책</button><button id="v2WishTab" onclick="setV2Mode('wish')">읽고 싶은 책</button></div>
   <div class="v2-summary">
     <div class="v2-metric"><div class="v2-metric-label">읽은 책</div><div class="v2-metric-value" id="v2ReadCount">0권</div></div>
-    <div class="v2-metric"><div class="v2-metric-label">읽는 중</div><div class="v2-metric-value" id="v2ReadingCount">0권</div></div>
     <div class="v2-metric"><div class="v2-metric-label">읽고 싶은 책</div><div class="v2-metric-value" id="v2WishCount">0권</div></div>
   </div>
   <div class="v2-books-head"><div class="v2-title-block"><div class="v2-books-title" id="v2BooksTitle">읽은 책</div><div class="v2-books-sub" id="v2BooksSub">최근 기록 4권</div></div><div id="v2Filters"></div></div>
@@ -2175,15 +2177,20 @@ function renderV2(){
   if(!document.getElementById('v2BookGrid')) return;
   document.getElementById('v2ReadCount').textContent=ALL_READ.length+'권';
   document.getElementById('v2WishCount').textContent=ALL_WISH.length+'권';
-  const reading=new Set(RAW.filter(function(r){return r.status==='읽는 중';}).map(function(r){return normKey(r.title);}));
-  document.getElementById('v2ReadingCount').textContent=reading.size+'권';
   const list=V2_MODE==='read'?FILT_READ:FILT_WISH;
   document.getElementById('v2BooksTitle').textContent=V2_MODE==='read'?'읽은 책':'읽고 싶은 책';
-  document.getElementById('v2BooksSub').textContent=(V2_EXPANDED?'전체 ':'최근 ')+list.length+'권';
-  const shown=V2_EXPANDED?list:list.slice(0,4), grid=document.getElementById('v2BookGrid');
+  document.getElementById('v2BooksSub').textContent=V2_MODE==='read'?'연도 · 월별 '+list.length+'권':(V2_EXPANDED?'전체 ':'최근 ')+list.length+'권';
+  const shown=V2_MODE==='read'?list:(V2_EXPANDED?list:list.slice(0,4)), grid=document.getElementById('v2BookGrid');
   if(!shown.length){grid.innerHTML='<div class="v2-empty">표시할 책이 없습니다.</div>';document.getElementById('v2More').style.display='none';return;}
-  document.getElementById('v2More').style.display=list.length>4?'block':'none';document.getElementById('v2More').textContent=V2_EXPANDED?'접기 ↑':'전체 보기 ›';
-  grid.innerHTML=shown.map(function(b){const idx=list.indexOf(b);return '<article class="v2-book" onclick="openModal('+(V2_MODE==='read'?'FILT_READ':'FILT_WISH')+','+idx+')">'+(b.cover?'<img class="v2-book-cover" src="'+b.cover+'" alt="'+b.title+' 표지">':'<div class="v2-book-cover-empty"><span class="material-symbols-rounded">menu_book</span></div>')+'<div class="v2-book-body"><div class="v2-book-title">'+b.title+'</div><div class="v2-book-author">'+(b.author||'저자 미상')+'</div><div class="v2-book-meta">'+(b.rating>0?'<span class="star">★</span><span>'+b.rating.toFixed(1)+'</span>':'<span class="material-symbols-rounded" style="font-size:15px">bookmark</span>')+'<span>·</span><span>'+b.readerCount+'명</span></div></div></article>';}).join('');
+  document.getElementById('v2More').style.display=V2_MODE==='wish'&&list.length>4?'block':'none';document.getElementById('v2More').textContent=V2_EXPANDED?'접기 ↑':'전체 보기 ›';
+  function cardHtml(b){const idx=list.indexOf(b);return '<article class="v2-book" onclick="openModal('+(V2_MODE==='read'?'FILT_READ':'FILT_WISH')+','+idx+')">'+(b.cover?'<img class="v2-book-cover" src="'+b.cover+'" alt="'+b.title+' 표지">':'<div class="v2-book-cover-empty"><span class="material-symbols-rounded">menu_book</span></div>')+'<div class="v2-book-body"><div class="v2-book-title">'+b.title+'</div><div class="v2-book-author">'+(b.author||'저자 미상')+'</div><div class="v2-book-meta">'+(b.rating>0?'<span class="star">★</span><span>'+b.rating.toFixed(1)+'</span>':'<span class="material-symbols-rounded" style="font-size:15px">bookmark</span>')+'<span>·</span><span>'+b.readerCount+'명</span></div></div></article>';}
+  if(V2_MODE==='read'){
+    const groups={};
+    shown.forEach(function(b){const y=String(b.year||'연도 미상'),m=String(b.month||'').replace(/^0+/,'')||'월 미상',key=y+'-'+String(m).padStart(2,'0');if(!groups[key])groups[key]={year:y,month:m,books:[]};groups[key].books.push(b);});
+    grid.innerHTML=Object.keys(groups).sort().reverse().map(function(key){const g=groups[key];return '<section class="v2-month-group"><div class="v2-month-title">'+yesEsc(g.year)+'년 '+yesEsc(g.month)+'월</div><div class="v2-month-books">'+g.books.map(cardHtml).join('')+'</div></section>';}).join('');
+  }else{
+    grid.innerHTML=shown.map(cardHtml).join('');
+  }
 }
 function toggleV2More(){V2_EXPANDED=!V2_EXPANDED;renderV2();}
 
