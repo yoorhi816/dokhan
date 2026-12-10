@@ -82,8 +82,14 @@ function doGet(e) {
 
   // GitHub Pages 등 정적 호스팅에서도 동일한 스프레드시트/YES24 데이터를 사용하도록 JSONP 제공
   if (safeCallback && params.action === 'books') {
+    const cache = CacheService.getScriptCache();
+    let payload = cache.get('publicBookDataV1');
+    if (!payload) {
+      payload = JSON.stringify({ ok:true, items:getBookData() });
+      cache.put('publicBookDataV1', payload, 300);
+    }
     return ContentService
-      .createTextOutput(safeCallback + '(' + JSON.stringify({ ok:true, items:getBookData() }) + ');')
+      .createTextOutput(safeCallback + '(' + payload + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   if (safeCallback && params.action === 'yes24') {

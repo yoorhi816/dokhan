@@ -582,7 +582,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
   .v2-book-meta{display:flex;gap:5px;align-items:center;margin-top:9px;font-size:11px;color:#6c584b}.v2-book-meta .star{color:#e8632a}
   .v2-more{width:100%;border:0;background:transparent;color:#493225;padding:15px;font:700 13px 'Noto Sans KR';cursor:pointer}
   .v2-empty{text-align:center;padding:50px 10px;color:#8c786a;font-size:13px}
-  .v2-bottom-nav{display:grid;grid-template-columns:1fr 1.25fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fffaf5;border-top:1px solid #ddc6b2;padding:7px 10px max(8px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px rgba(57,39,25,.09)}
+  .v2-bottom-nav{display:grid;grid-template-columns:1fr 1.18fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:200;background:#fffaf5;border-top:1px solid #ddc6b2;padding:7px 10px max(8px,env(safe-area-inset-bottom));box-shadow:0 -5px 20px rgba(57,39,25,.09)}
   .v2-nav-btn{border:0;background:transparent;color:#4c3729;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px 'Noto Sans KR';cursor:pointer}
   .v2-nav-btn .material-symbols-rounded{font-size:23px}.v2-nav-btn.active{color:#1a2744}
   .v2-nav-btn.record{background:#f46822;color:#fff;border-radius:18px;padding:7px 12px;margin:-8px 3px 0;box-shadow:0 5px 14px rgba(232,99,42,.28)}
@@ -656,6 +656,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
 .v2-member-close{position:absolute;right:18px;top:14px;border:0;background:transparent;font-size:34px;color:#4d392c;cursor:pointer}.v2-member-title{font:42px 'Nanum Pen Script';color:#312117}.v2-member-sub{font-size:14px;color:#806c5d;margin:3px 0 20px}
 .v2-member-section-title{font:30px 'Nanum Pen Script';color:#39291f;margin:18px 0 9px}.v2-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .v2-member-card{display:grid;grid-template-columns:54px 1fr;gap:11px;align-items:center;background:#fff;border:1px solid #ead8c7;border-radius:14px;padding:11px}.v2-member-avatar{width:54px;height:54px;border-radius:50%;background:#1a2744;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;overflow:hidden}.v2-member-avatar img{width:100%;height:100%;object-fit:cover}.v2-member-name{font-weight:800;font-size:15px}.v2-member-role{display:inline-block;background:#f46822;color:#fff;border-radius:999px;padding:2px 7px;font-size:10px;margin-left:5px}.v2-member-meta{font-size:12px;color:#776457;margin-top:3px}
+.v2-password-box{max-width:430px;margin:26px auto 8px;padding:22px;background:#fff;border:1px solid #ead8c7;border-radius:18px;text-align:center}.v2-password-box .material-symbols-rounded{font-size:48px;color:#1a2744}.v2-password-label{font-weight:800;font-size:16px;margin:8px 0 13px}.v2-password-row{display:grid;grid-template-columns:1fr auto;gap:8px}.v2-password-input{min-width:0;height:48px;border:1px solid #ddc7b4;border-radius:11px;padding:0 13px;font-size:18px;letter-spacing:.14em}.v2-password-btn{border:0;border-radius:11px;background:#1a2744;color:#fff;padding:0 20px;font-weight:800;cursor:pointer}.v2-password-status{min-height:22px;margin-top:9px;color:#b33b28;font-size:13px}.v2-coming-soon{font-family:'Nanum Pen Script',cursive;font-size:34px;color:#1a2744}
 @media(min-width:761px) and (max-width:1024px){
   .v2-shell{max-width:none!important;width:100%!important;padding:0 34px 150px!important}.v2-top{padding:34px 8px 24px!important}.v2-brand-row{gap:16px!important}.v2-brand{font-size:52px!important}.v2-brand-icon{font-size:60px!important}.v2-date{font-size:25px!important}.v2-source{font-size:22px!important;padding:10px 18px!important}.v2-greeting{font-size:68px!important;margin-top:24px!important}
   .v2-segment{max-width:none!important;margin:24px 0 20px!important;padding:6px!important}.v2-segment button{font-size:34px!important;min-height:92px!important;border-radius:999px!important}.v2-summary{padding:26px 8px!important;margin-bottom:30px!important}.v2-metric-label{font-size:42px!important}.v2-metric-value{font-size:76px!important}
@@ -759,9 +760,10 @@ html.v2-device-mobile body{font-size:28px!important}
   <button class="v2-nav-btn active" id="v2HomeNav" onclick="openV2Home()"><span class="material-symbols-rounded">home</span><span>홈</span></button>
   <button class="v2-nav-btn record" onclick="openV2Actions()"><span class="material-symbols-rounded">edit_note</span><span>기록</span></button>
   <button class="v2-nav-btn" onclick="openV2Members()"><span class="material-symbols-rounded">group</span><span>멤버</span></button>
+  <button class="v2-nav-btn" onclick="openV2Dues()"><span class="material-symbols-rounded">receipt_long</span><span>회비사용내역</span></button>
 </nav>
 <div class="v2-action-sheet" id="v2ActionSheet" onclick="if(event.target===this)closeV2Actions()"><div class="v2-action-panel"><div class="v2-action-title">무엇을 기록할까요?</div><button class="v2-action-btn primary" onclick="closeV2Actions();openReviewModal()"><span class="material-symbols-rounded">rate_review</span>읽은 책 평점 남기기</button><button class="v2-action-btn" onclick="closeV2Actions();openWishlistModal()"><span class="material-symbols-rounded">bookmark_add</span>읽고 싶은 책 등록하기</button></div></div>
-<div class="v2-member-sheet" id="v2MemberSheet" onclick="if(event.target===this)closeV2Members()"><div class="v2-member-panel"><button class="v2-member-close" onclick="closeV2Members()" aria-label="닫기">×</button><div class="v2-member-title">E독한사람들 멤버</div><div class="v2-member-sub">직원정보에 등록된 운영진과 멤버입니다</div><div id="v2MemberContent"></div></div></div>
+<div class="v2-member-sheet" id="v2MemberSheet" onclick="if(event.target===this)closeV2Members()"><div class="v2-member-panel"><button class="v2-member-close" onclick="closeV2Members()" aria-label="닫기">×</button><div class="v2-member-title" id="v2MemberTitle">E독한사람들 멤버</div><div class="v2-member-sub" id="v2MemberSub">비밀번호를 입력해주세요</div><div id="v2MemberContent"></div></div></div>
 
 
 <!-- 헤더 -->
@@ -1094,6 +1096,7 @@ let RAW = [];
 let ALL_WISH = [], ALL_READ = [];
 let FILT_WISH = [], FILT_READ = [];
 const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/a/macros/hanyang.ac.kr/s/AKfycbzBFfXBlVgr8iEOnL1SIqebhEKEvloV0lELND6_zhuZWkE_yd3HYwDabKJbki5Ekoo/exec';
+const PUBLIC_BOOK_CACHE_KEY = 'edokhan-public-books-v1';
 
 function callAppsScriptJsonp(action, params, onSuccess, onFailure) {
   const callbackName = '__bookDashboardJsonp' + Date.now() + Math.random().toString(36).slice(2);
@@ -1108,12 +1111,20 @@ function callAppsScriptJsonp(action, params, onSuccess, onFailure) {
 }
 
 function loadPublicBookData() {
+  let usedCache = false;
+  try {
+    const cached = JSON.parse(localStorage.getItem(PUBLIC_BOOK_CACHE_KEY) || 'null');
+    if(cached && Array.isArray(cached.items) && cached.items.length){
+      RAW=cached.items; rebuildGroups(); boot(); usedCache=true;
+    }
+  } catch(cacheErr) { console.warn('도서 캐시 읽기 실패', cacheErr); }
   callAppsScriptJsonp('books', {}, function(res){
     RAW = res && res.ok && Array.isArray(res.items) ? res.items : DEMO;
+    try { localStorage.setItem(PUBLIC_BOOK_CACHE_KEY, JSON.stringify({savedAt:Date.now(),items:RAW})); } catch(cacheErr) { console.warn('도서 캐시 저장 실패', cacheErr); }
     rebuildGroups(); boot();
   }, function(err){
     console.error(err);
-    RAW = DEMO; rebuildGroups(); boot();
+    if(!usedCache){RAW = DEMO; rebuildGroups(); boot();}
   });
 }
 
@@ -2208,8 +2219,33 @@ function renderV2Members(staff){
 }
 function openV2Members(){
   const sheet=document.getElementById('v2MemberSheet');
+  document.getElementById('v2MemberTitle').textContent='E독한사람들 멤버';
+  document.getElementById('v2MemberSub').textContent='비밀번호를 입력해주세요';
   sheet.classList.add('open');
+  if(sessionStorage.getItem('edokhan-member-unlocked')==='yes'){showUnlockedMembers();return;}
+  document.getElementById('v2MemberContent').innerHTML='<div class="v2-password-box"><span class="material-symbols-rounded">lock</span><div class="v2-password-label">멤버 전용 비밀번호</div><div class="v2-password-row"><input class="v2-password-input" id="v2MemberPassword" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" onkeydown="if(event.key===\'Enter\')unlockV2Members()"><button class="v2-password-btn" onclick="unlockV2Members()">입장</button></div><div class="v2-password-status" id="v2PasswordStatus"></div></div>';
+  setTimeout(function(){const input=document.getElementById('v2MemberPassword');if(input)input.focus();},0);
+}
+async function unlockV2Members(){
+  const input=document.getElementById('v2MemberPassword'),status=document.getElementById('v2PasswordStatus');
+  if(!input)return;
+  const data=new TextEncoder().encode(input.value);
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  const hash=Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  if(hash==='11d1ff4edd53407199c92b00cbc3abe8c9c5d5bed4414ad07b55c896b0e7a713'){
+    sessionStorage.setItem('edokhan-member-unlocked','yes');showUnlockedMembers();
+  }else{status.textContent='비밀번호가 올바르지 않습니다.';input.value='';input.focus();}
+}
+function showUnlockedMembers(){
+  document.getElementById('v2MemberSub').textContent='직원정보에 등록된 운영진과 멤버입니다';
+  renderV2Members(window.V2_STAFF||[]);
+}
+function openV2Dues(){
+  const sheet=document.getElementById('v2MemberSheet');
+  document.getElementById('v2MemberTitle').textContent='회비사용내역';
+  document.getElementById('v2MemberSub').textContent='회비 수입과 지출 내역을 안내할 예정입니다';
   document.getElementById('v2MemberContent').innerHTML='<div class="v2-empty v2-coming-soon">준비중입니다.</div>';
+  sheet.classList.add('open');
 }
 function closeV2Members(){document.getElementById('v2MemberSheet').classList.remove('open');}
 
