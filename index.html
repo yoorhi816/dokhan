@@ -498,7 +498,7 @@ td{padding:9px 12px;font-size:12px;vertical-align:middle}
 .header-title{min-width:250px}
 .header-title::before{content:'📚';font-size:22px}
 .header-title small{display:inline-flex;align-items:center;gap:6px}
-.header-title small::after{content:'YES24 연동';font-size:10px;font-weight:700;color:#fff;background:var(--read-color);padding:3px 7px;border-radius:999px;opacity:1}
+.header-title small::after{content:'YES24 API 연동';font-size:10px;font-weight:700;color:#fff;background:var(--read-color);padding:3px 7px;border-radius:999px;opacity:1}
 .filter-input{flex:1;min-width:220px}
 @media (max-width:760px){
   .header{position:sticky;padding:10px 12px;gap:9px}
@@ -740,7 +740,7 @@ html.v2-device-mobile body{font-size:28px!important}
 <body>
 <div class="v2-shell" id="v2Shell">
   <div class="v2-top">
-    <div class="v2-brand-row"><span class="material-symbols-rounded v2-brand-icon">menu_book</span><span class="v2-brand">E독한사람들</span><span class="v2-date" id="v2Date"></span><span class="v2-source">YES24</span></div>
+    <div class="v2-brand-row"><span class="material-symbols-rounded v2-brand-icon">menu_book</span><span class="v2-brand">E독한사람들</span><span class="v2-date" id="v2Date"></span><span class="v2-source">YES24 API 연동</span></div>
     <div class="v2-greeting">좋은 책을 만나보세요</div>
   </div>
   <div class="v2-segment"><button class="active" id="v2ReadTab" onclick="setV2Mode('read')">읽은 책</button><button id="v2WishTab" onclick="setV2Mode('wish')">읽고 싶은 책</button></div>
@@ -1091,9 +1091,32 @@ html.v2-device-mobile body{font-size:28px!important}
 let RAW = [];
 let ALL_WISH = [], ALL_READ = [];
 let FILT_WISH = [], FILT_READ = [];
+const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/a/macros/hanyang.ac.kr/s/AKfycbzBFfXBlVgr8iEOnL1SIqebhEKEvloV0lELND6_zhuZWkE_yd3HYwDabKJbki5Ekoo/exec';
+
+function callAppsScriptJsonp(action, params, onSuccess, onFailure) {
+  const callbackName = '__bookDashboardJsonp' + Date.now() + Math.random().toString(36).slice(2);
+  const script = document.createElement('script');
+  const query = Object.assign({}, params || {}, { action:action, callback:callbackName });
+  const timeoutId = setTimeout(function(){ cleanup(); if(onFailure) onFailure(new Error('요청 시간이 초과되었습니다.')); }, 12000);
+  function cleanup(){ clearTimeout(timeoutId); delete window[callbackName]; if(script.parentNode) script.parentNode.removeChild(script); }
+  window[callbackName] = function(data){ cleanup(); onSuccess(data); };
+  script.onerror = function(){ cleanup(); if(onFailure) onFailure(new Error('Apps Script 연결에 실패했습니다.')); };
+  script.src = APPS_SCRIPT_WEB_APP_URL + '?' + Object.keys(query).map(function(key){return encodeURIComponent(key)+'='+encodeURIComponent(query[key]);}).join('&');
+  document.head.appendChild(script);
+}
+
+function loadPublicBookData() {
+  callAppsScriptJsonp('books', {}, function(res){
+    RAW = res && res.ok && Array.isArray(res.items) ? res.items : DEMO;
+    rebuildGroups(); boot();
+  }, function(err){
+    console.error(err);
+    RAW = DEMO; rebuildGroups(); boot();
+  });
+}
 
 window.onload = function() {
-  if (typeof google !== 'undefined') {
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
     google.script.run
       .withSuccessHandler(function(d) { RAW = d || []; rebuildGroups(); boot(); })
       .withFailureHandler(function(err) {
@@ -1103,8 +1126,7 @@ window.onload = function() {
       })
       .getBookData();
   } else {
-    RAW = DEMO; rebuildGroups();
-    boot();
+    loadPublicBookData();
   }
 };
 
@@ -1901,12 +1923,18 @@ function searchYes24For(prefix){
   const query=(input&&input.value||'').trim();
   if(query.length<2){box.innerHTML='<div class="yes-search-message">두 글자 이상 입력해주세요.</div>';return;}
   box.innerHTML='<div class="yes-search-message">YES24에서 검색 중...</div>';
-  google.script.run.withSuccessHandler(function(res){
+  function handleResult(res){
     if(!res||!res.ok){box.innerHTML='<div class="yes-search-message">'+yesEsc(res&&res.error||'검색 결과를 불러오지 못했습니다.')+'</div>';return;}
     YES24_RESULTS[prefix]=res.items||[];
     if(!YES24_RESULTS[prefix].length){box.innerHTML='<div class="yes-search-message">검색 결과가 없습니다.</div>';return;}
     box.innerHTML=YES24_RESULTS[prefix].map(function(b,i){return '<button type="button" class="yes-result" data-prefix="'+yesEsc(prefix)+'" data-index="'+i+'" onclick="pickYes24Book(this.dataset.prefix,Number(this.dataset.index))">'+(b.cover?'<img src="'+yesEsc(b.cover)+'" alt="">':'<span></span>')+'<span><span class="yes-result-title">'+yesEsc(b.title)+'</span><span class="yes-result-meta">'+yesEsc(b.author)+(b.publisher?' · '+yesEsc(b.publisher):'')+'</span></span></button>';}).join('');
-  }).withFailureHandler(function(){box.innerHTML='<div class="yes-search-message">YES24 검색 연결에 실패했습니다.</div>';}).searchYes24Books(query);
+  }
+  function handleFailure(){box.innerHTML='<div class="yes-search-message">YES24 검색 연결에 실패했습니다.</div>';}
+  if(typeof google!=='undefined'&&google.script&&google.script.run){
+    google.script.run.withSuccessHandler(handleResult).withFailureHandler(handleFailure).searchYes24Books(query);
+  }else{
+    callAppsScriptJsonp('yes24',{query:query},handleResult,handleFailure);
+  }
 }
 function pickYes24Book(prefix,index){
   const b=(YES24_RESULTS[prefix]||[])[index]; if(!b)return;

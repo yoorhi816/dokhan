@@ -76,6 +76,22 @@ function onOpen() {
 
 // ── 웹앱 진입점 ──
 function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const callback = String(params.callback || '');
+  const safeCallback = /^[A-Za-z_$][0-9A-Za-z_$\.]*$/.test(callback) ? callback : '';
+
+  // GitHub Pages 등 정적 호스팅에서도 동일한 스프레드시트/YES24 데이터를 사용하도록 JSONP 제공
+  if (safeCallback && params.action === 'books') {
+    return ContentService
+      .createTextOutput(safeCallback + '(' + JSON.stringify({ ok:true, items:getBookData() }) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  if (safeCallback && params.action === 'yes24') {
+    return ContentService
+      .createTextOutput(safeCallback + '(' + JSON.stringify(searchYes24Books(params.query || '')) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+
   return HtmlService
     .createHtmlOutputFromFile('index')
     .setTitle('📚 독서 대시보드')
